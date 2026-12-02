@@ -8,7 +8,7 @@ Protótipo navegável de um aplicativo que reúne as informações do Restaurant
 
 [Abrir o protótipo no GitHub Pages](https://pedrosmagal.github.io/rupu-prototipo/)
 
-> **Status:** protótipo acadêmico sem backend. Cardápio, horários, contas, votos e movimentações usam dados de demonstração. As alterações da sessão são descartadas ao recarregar a página.
+> **Status:** protótipo acadêmico sem backend. Cardápio, horários, contas, votos e movimentações usam dados de demonstração. As alterações nos dados de demonstração são descartadas ao recarregar a página.
 
 ## Sumário
 
@@ -44,9 +44,9 @@ Dessa realidade vieram três prioridades de projeto:
 | **Cardápio** | Refeições de hoje, filtros por dieta, pratos agrupados e contagem de itens |
 | **Carteira** | Saldo, QR de entrada com uso único, recarga simulada por Pix ou Cartão, opção de desfazer, extrato e detalhes das movimentações |
 | **Notícias** | Enquete com escolha e confirmação do voto, resultado parcial, alteração do voto e lista de comunicados |
-| **Avisos** | Comunicados de funcionamento, detalhe do fechamento, preferências de notificações, ajuda e saída da conta |
+| **Avisos** | Comunicados de funcionamento, detalhe do fechamento, preferências de notificações, tema, ajuda e saída da conta |
 | **Conta** | Login e cadastro por matrícula e senha, validação dos campos e recuperação simulada de senha |
-| **Ajuda do RU** | Botão **?** no cabeçalho, tópicos sobre QR, recarga e conta, e princípios de IHM da tela atual |
+| **Ajuda do RU** | Botão **?** no cabeçalho, seleção de tema, tópicos sobre QR, recarga e conta, e princípios de IHM da tela atual |
 
 ## 3. Decisões de design
 
@@ -70,9 +70,11 @@ O logo do R.U.P.U. mostra um prato com garfo e faca sob um capelo de formatura, 
 
 O cabeçalho de todas as telas usa o emblema à esquerda, **Restaurante Universitário** e **UESC** em duas linhas e o botão **?** à direita. Dentro da Ajuda, uma seta no mesmo lugar retorna à tela anterior.
 
-### 3.3 Modo escuro
+### 3.3 Tema
 
-O app segue a preferência do sistema (`prefers-color-scheme`). No escuro, usa fundo `#0B1220` e azul claro `#7FB0F2` para links e seleções. O laranja permanece como cor das ações principais.
+Escolha **Claro**, **Escuro** ou **Sistema** em **Avisos** ou na **Ajuda do RU**, pelo botão **?** disponível antes do login. A opção **Sistema** segue a preferência de cores do dispositivo (`prefers-color-scheme`). A escolha é lembrada quando o armazenamento local do navegador está disponível.
+
+No escuro, o app usa fundo `#0B1220` e azul claro `#7FB0F2` para links e seleções. O laranja permanece como cor das ações principais.
 
 ### 3.4 Tipografia
 
@@ -80,10 +82,10 @@ A fonte **Inter** está incorporada ao HTML, com a fonte do sistema como alterna
 
 ### 3.5 Layout e navegação
 
-- **Cinco destinos** em uma barra inferior no celular e uma navegação lateral em janelas a partir de 768 px.
-- **Aba ativa** marcada pela cor e pelo fundo do ícone no celular ou do item no desktop, com `aria-current="page"`.
+- **Cinco destinos** em uma barra inferior em qualquer tamanho de janela.
+- **Aba ativa** marcada pela cor e pelo fundo do ícone, com `aria-current="page"`.
 - **Cartões** agrupam dados relacionados. A ação **Adicionar Saldo** fica na base do cartão de saldo azul-marinho.
-- **Recarga em etapas** com cabeçalho persistente, preenchimento, revisão e recibo.
+- **Recarga em etapas** com cabeçalho persistente, preenchimento, revisão e recibo. Durante a recarga, a navegação inferior fica oculta.
 
 ### 3.6 Ergonomia
 
@@ -177,8 +179,8 @@ A fonte **Inter** está incorporada ao HTML, com a fonte do sistema como alterna
 ## 7. Decisões técnicas
 
 - **Um único [`index.html`](index.html)**, com HTML, CSS, JavaScript, fonte e emblema incorporados. Pode ser aberto localmente, inclusive offline.
-- **JavaScript puro** para navegação e estados em memória. Recarregar a página reinicia a demonstração.
-- **Variáveis CSS** para cores e temas claro e escuro, com adaptação entre celular e desktop.
+- **JavaScript puro** para navegação e dados de demonstração em memória. A preferência de tema usa `localStorage` quando disponível.
+- **Variáveis CSS** para cores e temas claro e escuro. O layout usa uma coluna de até 390 px, centralizada em janelas mais largas.
 - **QR ilustrativo** gerado por um padrão determinístico para a simulação de entrada.
 - **GitHub Pages** serve o `index.html` da branch `main`.
 
@@ -193,16 +195,16 @@ No Login, clique em **Preencher dados de teste** e em **Entrar**. As credenciais
 3. **Início e Cardápio.** Envie uma avaliação e alterne refeição e dieta. Confira o filtro ativo e a contagem.
 4. **Carteira.** Adicione R$ 20 por Pix ou Cartão, confira o resumo e use **Desfazer** no recibo. Simule duas leituras na catraca e confira o débito no extrato. Abra também o cenário de saldo insuficiente.
 5. **Notícias e Avisos.** Confirme um voto, altere a escolha, abra o comunicado de fechamento e mude uma preferência de notificação.
-6. **Ajuda e acessibilidade.** Abra **?**, leia um tópico e volte. Teste a navegação por teclado e o tema escuro do sistema.
+6. **Tema e acessibilidade.** Abra **?** no Login e alterne entre **Claro**, **Escuro** e **Sistema**. Depois de entrar, teste o mesmo controle em **Avisos**. Recarregue a página para conferir se a escolha de tema foi mantida. Abra um tópico da Ajuda e teste a navegação por teclado.
 
-Os fluxos principais desta versão foram testados no Chrome em larguras de 320, 390 e 1024 px, inclusive com o arquivo aberto offline.
+Para conferir o layout, abra o protótipo em janelas de 320, 390 e 1024 px. Depois de entrar, o Início mantém uma coluna e a navegação inferior nas três larguras. Também é possível abrir o arquivo offline.
 
 ## 9. Limitações conhecidas
 
 - Os dados da UESC, o horário do almoço e o estoque são demonstrativos. O protótipo funciona com quatro matrículas de exemplo.
 - Login, redefinição, Pix, Cartão e catraca são simulações no navegador. E-mails e notificações ficam representados na interface.
 - O QR é ilustrativo e a leitura é acionada pelo botão de simulação.
-- As alterações ficam em memória. Ao recarregar a página, o protótipo repõe os dados iniciais.
+- Ao recarregar a página, o protótipo repõe os dados iniciais da demonstração.
 
 ## 10. Próximos passos
 
