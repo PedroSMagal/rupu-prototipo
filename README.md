@@ -44,8 +44,9 @@ Dessa realidade vieram três prioridades de projeto:
 | **Cardápio** | Refeições de hoje, filtros por dieta, pratos agrupados e contagem de itens |
 | **Carteira** | Saldo, QR de entrada com uso único, recarga simulada por Pix ou Cartão, opção de desfazer, extrato e detalhes das movimentações |
 | **Notícias** | Enquete com escolha e confirmação do voto, resultado parcial, alteração do voto e lista de comunicados |
-| **Avisos** | Comunicados de funcionamento, detalhe do fechamento, preferências de notificações, tema, ajuda e saída da conta |
-| **Conta** | Login e cadastro por matrícula e senha, validação dos campos e recuperação simulada de senha |
+| **Avisos** | Comunicados de funcionamento, detalhe do fechamento, preferências de notificações, tema e ajuda |
+| **Acesso** | Login e cadastro por matrícula e senha, validação dos campos e recuperação simulada de senha |
+| **Conta** | Dados do perfil, informações de privacidade, exclusão da conta de teste e saída da sessão |
 | **Ajuda do RU** | Botão **?** no cabeçalho, seleção de tema, tópicos sobre QR, recarga e conta, e princípios de IHM da tela atual |
 
 ## 3. Decisões de design
@@ -82,7 +83,7 @@ A fonte **Inter** está incorporada ao HTML, com a fonte do sistema como alterna
 
 ### 3.5 Layout e navegação
 
-- **Cinco destinos** em uma barra inferior em qualquer tamanho de janela.
+- **Seis destinos** em uma barra inferior em qualquer tamanho de janela.
 - **Aba ativa** marcada pela cor e pelo fundo do ícone, com `aria-current="page"`.
 - **Cartões** agrupam dados relacionados. A ação **Adicionar Saldo** fica na base do cartão de saldo azul-marinho.
 - **Recarga em etapas** com cabeçalho persistente, preenchimento, revisão e recibo. Durante a recarga, a navegação inferior fica oculta.
@@ -127,7 +128,7 @@ A fonte **Inter** está incorporada ao HTML, com a fonte do sistema como alterna
 
 - **Gestalt:** proximidade entre informações relacionadas, semelhança entre ações e contraste entre fundo e cartões.
 - **Lei de Fitts:** alvos de toque grandes e navegação móvel ao alcance do polegar.
-- **Lei de Hick:** cinco destinos, três refeições, três filtros e três valores de recarga.
+- **Lei de Hick:** seis destinos, três refeições, três filtros e três valores de recarga.
 - **Acessibilidade:** foco visível, controles rotulados, mensagens anunciadas por regiões de status e respeito à preferência de movimento reduzido.
 
 ## 5. Decisões por tela
@@ -161,8 +162,17 @@ A fonte **Inter** está incorporada ao HTML, com a fonte do sistema como alterna
 ### 5.5 Notícias e Avisos
 
 - **Notícias** permite escolher uma opção, confirmar o voto, ver o resultado parcial e alterar a escolha depois. **Ver todos** abre a lista de comunicados.
-- **Avisos** reúne mudanças de funcionamento, o detalhe do fechamento de 20/11, a conta e a Ajuda do RU.
+- **Avisos** reúne mudanças de funcionamento, o detalhe do fechamento de 20/11 e a Ajuda do RU.
 - **Notificações** permite ajustar os avisos de fichas, abertura e fechamento durante a sessão.
+
+### 5.6 Conta, privacidade e dados
+
+- **Dados do perfil.** A aba **Conta** mostra o primeiro nome, a matrícula e o e-mail mascarado da demonstração.
+- **Privacidade e dados.** O protótipo explica quais dados usa, para quê e por quanto tempo. Cadastro, carteira, QR, votos, avaliações e preferências de notificação ficam na memória da página, separados por conta. O tema é uma preferência do navegador e fica separado dos dados da conta.
+- **Sair da conta** encerra o acesso e conserva os dados da conta enquanto a página estiver aberta. Ao entrar novamente na mesma conta, é possível retomar a demonstração.
+- **Excluir conta e dados** pede confirmação. A ação remove o cadastro de teste, o saldo, as movimentações e o QR da Carteira, o voto, a avaliação e as preferências de notificação daquela conta, e volta ao Login. Recarregar a página reconstitui os dados fixos da demonstração.
+
+A tela demonstra como apresentar informações de tratamento e dar acesso e controle sobre dados em uma interface. Em um serviço real, os pedidos dos titulares precisam chegar ao controlador, que deve avaliar as bases legais, a retenção e as exceções à eliminação. [Direitos dos titulares (ANPD)](https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados-1/direito-dos-titulares)
 
 ## 6. Decisões de conteúdo e regras de negócio
 
@@ -196,6 +206,7 @@ No Login, clique em **Preencher dados de teste** e em **Entrar**. As credenciais
 4. **Carteira.** Adicione R$ 20 por Pix ou Cartão, confira o resumo e use **Desfazer** no recibo. Simule duas leituras na catraca e confira o débito no extrato. Abra também o cenário de saldo insuficiente.
 5. **Notícias e Avisos.** Confirme um voto, altere a escolha, abra o comunicado de fechamento e mude uma preferência de notificação.
 6. **Tema e acessibilidade.** Abra **?** no Login e alterne entre **Claro**, **Escuro** e **Sistema**. Depois de entrar, teste o mesmo controle em **Avisos**. Recarregue a página para conferir se a escolha de tema foi mantida. Abra um tópico da Ajuda e teste a navegação por teclado.
+7. **Conta e privacidade.** Abra **Conta** e confira o perfil e a seção **Privacidade e dados**. Faça uma movimentação de teste e use **Sair da conta**. Entre com outra matrícula de teste e confira que o saldo e o QR correspondem à segunda conta. Volte à primeira conta e confira que a movimentação continua lá. Depois, em **Excluir conta e dados**, teste **Cancelar** e, em uma conta de demonstração, confirme a exclusão. Confira o retorno ao Login e tente entrar com a matrícula excluída antes de recarregar.
 
 Para conferir o layout, abra o protótipo em janelas de 320, 390 e 1024 px. Depois de entrar, o Início mantém uma coluna e a navegação inferior nas três larguras. Também é possível abrir o arquivo offline.
 
@@ -204,7 +215,7 @@ Para conferir o layout, abra o protótipo em janelas de 320, 390 e 1024 px. Depo
 - Os dados da UESC, o horário do almoço e o estoque são demonstrativos. O protótipo funciona com quatro matrículas de exemplo.
 - Login, redefinição, Pix, Cartão e catraca são simulações no navegador. E-mails e notificações ficam representados na interface.
 - O QR é ilustrativo e a leitura é acionada pelo botão de simulação.
-- Ao recarregar a página, o protótipo repõe os dados iniciais da demonstração.
+- Os dados das contas ficam em memória, inclusive a exclusão. Ao recarregar a página, o protótipo repõe o cenário inicial da demonstração.
 
 ## 10. Próximos passos
 
