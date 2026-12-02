@@ -566,6 +566,21 @@ details p {padding:0 0 16px;}
 .wallet-movement:hover {color:var(--pri);}
 .wallet-movement-trail {display:flex;align-items:center;gap:4px;}
 .wallet-movement-trail .wallet-icon {width:16px;color:var(--pri);}
+/* Conta */
+.account-stack, .account-card { display:grid; gap:12px; }
+.account-fields { margin:0; display:grid; gap:8px; }
+.account-fields > div { display:grid; gap:2px; padding-block:4px; min-width:0; }
+.account-fields > div + div { border-top:1px solid var(--line); padding-top:10px; }
+.account-fields dt { color:var(--mut); font-size:.875rem; }
+.account-fields dd { margin:0; overflow-wrap:anywhere; }
+.account-privacy p { font-size:.875rem; padding:0 0 12px; }
+.account-reference { display:inline-flex; min-height:44px; align-items:center; margin-bottom:8px; }
+.btn.account-danger-outline { background:var(--card); color:var(--bad); border-color:var(--bad); }
+.btn.account-danger { background:var(--bad); color:#fff; }
+:root[data-theme="dark"] .btn.account-danger { color:#0d1320; }
+.account-dialog { width:min(calc(100% - 32px),358px); max-height:calc(100% - 32px); padding:16px;
+  border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--card); }
+.account-dialog::backdrop { background:rgb(0 0 0 / 55%); }
 </style>
 </head>
 <body>
@@ -618,6 +633,7 @@ details p {padding:0 0 16px;}
     <section id="s-wallet" hidden></section>
     <section id="s-news" hidden></section>
     <section id="s-info" hidden></section>
+    <section id="s-account" hidden></section>
   </main>
   <section id="help-view" aria-labelledby="help-title" hidden></section>
   <nav aria-label="Navegação principal" id="nav"></nav>
@@ -627,7 +643,7 @@ details p {padding:0 0 16px;}
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const routes = [
-  ['home','Início'], ['menu','Cardápio'], ['wallet','Carteira'], ['news','Notícias'], ['info','Avisos']
+  ['home','Início'], ['menu','Cardápio'], ['wallet','Carteira'], ['news','Notícias'], ['info','Avisos'], ['account','Conta']
 ];
 const glyphs = {
   home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -635,6 +651,7 @@ const glyphs = {
   wallet:'<path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/><path d="M22 13h-5a2 2 0 0 0 0 4h5m-5-2h.01"/>',
   news:'<path d="M4 22h14a3 3 0 0 0 3-3V4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v15a3 3 0 0 1-3 3Zm0 0a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3M11 7h6m-6 5h6m-6 5h6"/>',
   info:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>',
+  account:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/>',
   next:'<path d="m9 18 6-6-6-6"/>',
   star:'<path d="m12 3 2.6 5.3 5.9.9-4.2 4.2 1 5.9-5.3-2.8-5.3 2.8 1-5.9-4.2-4.2 5.9-.9z"/>'
 };
@@ -648,7 +665,7 @@ function drawNav() {
   </button>`).join('');
 }
 function go(route, focus = false) {
-  if (!routes.some(([id]) => id === route)) return;
+  if (!accessLoggedAccount || !routes.some(([id]) => id === route)) return;
   const app = $('#app');
   app.classList.remove('focused');
   cur = route;
@@ -656,6 +673,7 @@ function go(route, focus = false) {
   if (route === 'wallet') wallet.open();
   if (route === 'news') renderNews();
   if (route === 'info') renderNotices();
+  if (route === 'account') renderAccount();
   $('#main').scrollTop = 0;
   drawNav();
   if (focus) focusHeading($(`#s-${route}`));
@@ -674,7 +692,7 @@ document.addEventListener('click', event => {
 const helpTopics = [
   ['qr','QR indisponível','Confira o saldo na Carteira. A entrada custa R$ 1,00 e o QR vale uma leitura por refeição. Se o QR já foi usado, aguarde a próxima refeição.'],
   ['wallet','Saldo e recarga','Na Carteira, selecione Adicionar Saldo, escolha o valor e pague por Pix ou cartão na simulação. Confira o valor, o método e o saldo final antes de confirmar.'],
-  ['account','Acesso à conta','No login, selecione Esqueci a senha e informe sua matrícula. Siga as instruções para redefinir a senha.']
+  ['account','Acesso à conta','No login, selecione Esqueci a senha e informe sua matrícula. Siga as instruções para redefinir a senha. Em Conta, você pode consultar seu perfil, sair ou excluir a conta de demonstração.']
 ];
 const ihmNotes = {
   home:'O estado do RU e as fichas ficam em blocos próprios. O QR tem um atalho e a avaliação do almoço é opcional.',
@@ -682,6 +700,7 @@ const ihmNotes = {
   wallet:'A Carteira explica o saldo e o estado do QR. A recarga exibe o método, o valor e o saldo final antes da confirmação.',
   news:'Selecionar uma opção prepara o voto. Confirmar conclui a escolha, que pode ser alterada depois.',
   info:'Cada aviso reúne a informação principal e a ação relacionada. As preferências indicam se estão ativadas ou desativadas.',
+  account:'Os dados da conta são apresentados junto das opções de sair e excluir. A exclusão pede confirmação.',
   access:'As mensagens ficam perto dos campos e explicam como corrigir o problema. A recuperação fica disponível no formulário de Login.'
 };
 function renderHeader() {
@@ -740,19 +759,36 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && helpShowing) closeHelp();
 });
 
-let reviewScore = 0;
 const stars = $('#stars');
-function selectReviewScore(score) {
-  reviewScore = score;
+function createReview() {
+  return { score:0, reasons:[], comment:'', status:'draft' };
+}
+function renderReview() {
+  const review = accessLoggedAccount?.review || createReview();
+  const { score, status } = review;
+  $('#survey').hidden = status === 'closed';
+  stars.hidden = status === 'sent';
   for (const star of stars.children) {
     const value = Number(star.dataset.score);
     star.toggleAttribute('data-filled', value <= score);
     star.setAttribute('aria-checked', String(value === score));
     star.tabIndex = Number(value === (score || 1)) - 1;
   }
-  $('#review-form').hidden = score === 0;
-  $('#review-status').textContent = score ? `Nota ${score} de 5 selecionada.` : 'Avaliação opcional, de 1 a 5.';
-  $('#review-close').textContent = score ? 'Cancelar' : 'Agora não';
+  $('#review-form').hidden = !score || status !== 'draft';
+  for (const reason of $('#review-reasons').children) {
+    reason.setAttribute('aria-pressed', String(review.reasons.includes(reason.textContent)));
+  }
+  $('#review-comment').value = review.comment;
+  const notice = $('#review-status');
+  notice.className = status === 'sent' ? 'review-feedback' : 'mut';
+  if (status === 'sent') notice.innerHTML = '<strong>Avaliação enviada</strong><br>Obrigado pela sua resposta.';
+  else notice.textContent = score ? 'Nota ' + score + ' de 5 selecionada.' : 'Avaliação opcional, de 1 a 5.';
+  $('#review-close').textContent = status === 'sent' ? 'Fechar' : score ? 'Cancelar' : 'Agora não';
+}
+function selectReviewScore(score) {
+  if (!accessLoggedAccount) return;
+  accessLoggedAccount.review.score = score;
+  renderReview();
 }
 for (let value = 1; value <= 5; value++) {
   const star = document.createElement('button');
@@ -770,30 +806,37 @@ stars.onkeydown = event => {
   event.preventDefault();
   const current = Number(document.activeElement.dataset.score) || 1;
   selectReviewScore((current - 1 + direction + 5) % 5 + 1);
-  stars.children[reviewScore - 1].focus();
+  stars.children[accessLoggedAccount.review.score - 1].focus();
 };
 for (const reason of ['Sabor','Temperatura','Quantidade','Fila','Limpeza']) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = reason;
   button.setAttribute('aria-pressed', 'false');
-  button.onclick = () => button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  button.onclick = () => {
+    const review = accessLoggedAccount.review;
+    if (review.reasons.includes(reason)) review.reasons = review.reasons.filter(item => item !== reason);
+    else review.reasons.push(reason);
+    button.setAttribute('aria-pressed', String(review.reasons.includes(reason)));
+  };
   $('#review-reasons').append(button);
 }
-selectReviewScore(0);
+$('#review-comment').oninput = event => {
+  if (accessLoggedAccount) accessLoggedAccount.review.comment = event.target.value;
+};
 $('#review-form').onsubmit = event => {
   event.preventDefault();
-  if (!reviewScore) return;
-  event.target.hidden = true;
-  stars.hidden = true;
-  const status = $('#review-status');
-  status.className = 'review-feedback';
-  status.innerHTML = '<strong>Avaliação enviada</strong><br>Obrigado pela sua resposta.';
-  $('#review-close').textContent = 'Fechar';
+  if (!accessLoggedAccount?.review.score) return;
+  accessLoggedAccount.review.status = 'sent';
+  renderReview();
   $('#review-close').focus();
 };
 $('#review-close').onclick = () => {
-  $('#survey').hidden = true;
+  if (!accessLoggedAccount) return;
+  const review = accessLoggedAccount.review;
+  if (review.status === 'draft') accessLoggedAccount.review = createReview();
+  accessLoggedAccount.review.status = 'closed';
+  renderReview();
   $('[data-go="wallet"]', $('#s-home')).focus();
 };
 
@@ -804,7 +847,6 @@ const articles = [
   ['Horário de funcionamento','RU fecha mais tarde no Circuito das Profissões','O horário atualizado será publicado em Avisos.','O RU vai fechar mais tarde para atender quem estiver no evento. O horário atualizado será publicado em Avisos.'],
   ['Alimentação','Opção vegetariana todos os dias','A partir desta semana, almoço e jantar têm uma proteína vegetal fixa.']
 ];
-let vote = null;
 let voteEdit = false;
 let voteDraft = null;
 let newsView = 'overview';
@@ -817,7 +859,7 @@ function heading(title, description = '') {
 const newsList = expanded => `<div class="announcements">${articles.map(([category, title, excerpt, full]) => `<article>
   <p class="meta">${category}</p><h3>${title}</h3><p class="mut">${expanded && full ? full : excerpt}</p>
 </article>`).join('')}</div>`;
-function votePercentages() {
+function votePercentages(vote) {
   const exact = voteChoices.map(([, count], index) => (count + Number(vote === index)) * 100 / 101);
   const parts = exact.map(Math.floor);
   const rank = exact.map((part, index) => ({index, remainder:part - parts[index]})).sort((a,b) => b.remainder - a.remainder || a.index - b.index);
@@ -825,8 +867,9 @@ function votePercentages() {
   return parts;
 }
 function pollMarkup() {
+  const vote = accessLoggedAccount.vote;
   const showResults = vote !== null && !voteEdit;
-  const percentages = showResults ? votePercentages() : [];
+  const percentages = showResults ? votePercentages(vote) : [];
   return `<section class="card poll-card" aria-labelledby="poll-heading">
     <span class="poll-badge">${showResults ? 'Voto registrado' : 'Enquete aberta'}</span>
     <h3 id="poll-heading">O que vamos almoçar na quinta-feira?</h3>
@@ -876,9 +919,9 @@ $('#s-news').onchange = event => {
 $('#s-news').onclick = event => {
   const action = event.target.closest('[data-news]')?.dataset.news;
   if (!action) return;
-  if (action === 'edit') { voteEdit = true; voteDraft = vote; }
+  if (action === 'edit') { voteEdit = true; voteDraft = accessLoggedAccount.vote; }
   if (action === 'cancel') { voteEdit = false; voteDraft = null; }
-  if (action === 'confirm' && voteDraft !== null) { vote = voteDraft; voteDraft = null; voteEdit = false; }
+  if (action === 'confirm' && voteDraft !== null) { accessLoggedAccount.vote = voteDraft; voteDraft = null; voteEdit = false; }
   if (action === 'announcements' || action === 'overview') newsView = action;
   renderNews();
   if (action === 'edit') $('input[name="vote"]:checked')?.focus();
@@ -893,13 +936,12 @@ const noticePreferences = [
 ];
 function renderNotices() {
   const root = $('#s-info');
-  const accountCopy = $('#acct', root)?.textContent || '';
   if (noticeView === 'detail') root.innerHTML = articleScreen();
   else if (noticeView === 'preferences') root.innerHTML = `<div class="reading-layout">
     <button class="link" type="button" data-notice="overview">Voltar a Avisos</button>${heading('Notificações','Escolha o que deseja receber.')}
-    <div class="card">${noticePreferences.map(([name, description, value], index) => `<label class="switch">
+    <div class="card">${noticePreferences.map(([name, description], index) => `<label class="switch">
       <span>${name}<small class="mut">${description}</small></span>
-      <input type="checkbox" role="switch" aria-label="${name}" data-preference="${index}"${value ? ' checked' : ''}>
+      <input type="checkbox" role="switch" aria-label="${name}" data-preference="${index}"${accessLoggedAccount.notifications[index] ? ' checked' : ''}>
     </label>`).join('')}</div><p class="mut" role="status">As alterações são aplicadas automaticamente.</p>
   </div>`;
   else root.innerHTML = `${heading('Avisos','Alertas e mudanças no funcionamento.')}
@@ -920,22 +962,11 @@ function renderNotices() {
         <button class="notice-action" type="button" data-help="qr"><span>Ajuda do RU<small class="mut">Contato e suporte</small></span>${svg('next')}</button>
         <button class="notice-action" type="button" data-notice="preferences"><span>Notificações<small class="mut">Preferências de avisos</small></span>${svg('next')}</button>
         ${themePicker('notices')}
-        <section class="card notice-list"><h3>Minha conta</h3><p id="acct" class="mut"></p><button class="link" type="button" id="out">Sair da conta</button></section>
       </div>
     </div>`;
-  const account = $('#acct', root);
-  if (account) account.textContent = accountCopy || accountLabel;
 }
-let accountLabel = '';
-document.addEventListener('rupu:auth-change', event => {
-  accountLabel = event.detail.signedIn ? ($('#acct')?.textContent || '') : '';
-  if (!event.detail.signedIn) {
-    noticeView = 'overview';
-    renderNotices();
-  }
-});
 $('#s-info').onchange = event => {
-  if (event.target.matches('[data-preference]')) noticePreferences[Number(event.target.dataset.preference)][2] = event.target.checked;
+  if (event.target.matches('[data-preference]')) accessLoggedAccount.notifications[Number(event.target.dataset.preference)] = event.target.checked;
 };
 $('#s-info').onclick = event => {
   const action = event.target.closest('[data-notice]')?.dataset.notice;
@@ -962,8 +993,6 @@ document.addEventListener('click', event => {
     focusHeading($(`#s-${cur}`));
   }
 });
-renderNews();
-renderNotices();
 drawNav();
 renderHeader();
 
@@ -1105,8 +1134,25 @@ const wallet = (() => {
     };
   }
 
-  const regularLedger = createLedger(2050);
-  let ledger = regularLedger;
+  let session = null;
+  let ledger = null;
+
+  function createState() {
+    return { regular:createLedger(2050), low:null };
+  }
+
+  function useAccount(state) {
+    session = state;
+    ledger = state ? state.low || state.regular : null;
+    view = 'overview';
+    draft = null;
+    receipt = null;
+    selectedMovement = 0;
+    if (root) {
+      root.replaceChildren();
+      delete root.dataset.walletView;
+    }
+  }
   let view = 'overview';
   let draft = null;
   let selectedMovement = 0;
@@ -1211,7 +1257,7 @@ const wallet = (() => {
         <div class="wallet-demo-actions">
           ${hasScan || total >= mealPrice ? action(hasScan ? 'Simular nova leitura' : 'Simular leitura na catraca', 'scan') : ''}
           ${hasScan ? action('Reiniciar QR de demonstração', 'reset-qr') : ''}
-          ${ledger === regularLedger ? action('Simular saldo insuficiente', 'low') : action('Voltar ao cenário inicial da carteira', 'regular')}
+          ${ledger === session.regular ? action('Simular saldo insuficiente', 'low') : action('Voltar ao cenário inicial da carteira', 'regular')}
         </div>
       </section>
     </div>`;
@@ -1367,11 +1413,13 @@ const wallet = (() => {
         changeQr(true);
         break;
       case 'low':
-        ledger = createLedger(250);
+        session.low = createLedger(250);
+        ledger = session.low;
         render('overview', true);
         break;
       case 'regular':
-        ledger = regularLedger;
+        session.low = null;
+        ledger = session.regular;
         render('overview', true);
         break;
       case 'movement':
@@ -1400,7 +1448,7 @@ const wallet = (() => {
     render('overview');
   }
 
-  return { open };
+  return { open, createState, useAccount };
 })();
 
 
@@ -1413,7 +1461,14 @@ const accessDirectory = new Map([
 ]);
 const accessDemoId = '202410129';
 const accessDemoPassword = '123456';
-const accessAccounts = new Map([[accessDemoId, { mat: accessDemoId, name: 'Pedro', password: accessDemoPassword }]]);
+function createAccessAccount(mat, password) {
+  return {
+    mat, name:accessDirectory.get(mat).name, password,
+    wallet:wallet.createState(), review:createReview(), vote:null,
+    notifications:noticePreferences.map(([, , value]) => value)
+  };
+}
+const accessAccounts = new Map([[accessDemoId, createAccessAccount(accessDemoId, accessDemoPassword)]]);
 const accessCopy = {
   login: ['Entrar', 'Entre com sua matrícula e senha.'],
   signup: ['Criar conta', 'Use sua matrícula e crie uma senha.'],
@@ -1492,15 +1547,19 @@ function accessFeedback(screen) {
   return `<div class="access-actions">${accessButton('Voltar ao login', 'login', true)}</div>`;
 }
 
+function availableDemoMats() {
+  return [...accessDirectory.keys()].filter(mat => !accessAccounts.has(mat));
+}
 function accessSupport(screen) {
-  if (screen !== 'login' && screen !== 'signup' && screen !== 'recover') return '';
-  const changedDemoPassword = accessAccounts.get(accessDemoId).password !== accessDemoPassword;
+  if (!['login','signup','recover'].includes(screen)) return '';
+  const demo = accessAccounts.get(accessDemoId);
+  if (screen !== 'signup' && !demo) return '';
+  const available = screen === 'signup' ? availableDemoMats() : [];
   const detail = screen === 'signup'
-    ? '202410130, 202320045 ou 202510077. A matrícula 202410129 já tem conta.'
-    : screen === 'recover' || changedDemoPassword
-      ? `Matrícula ${accessDemoId}`
-      : `Matrícula ${accessDemoId} · senha ${accessDemoPassword}`;
-  return `<aside class="access-demo"><h3>${screen === 'signup' ? 'Matrículas para testar' : 'Dados de teste'}</h3><p>${detail}</p>${accessButton('Preencher dados de teste', 'demo')}</aside>`;
+    ? (available.length ? 'Matrículas disponíveis: ' + available.join(', ') + '.' : 'Todas as matrículas de teste já têm conta nesta sessão.')
+    : 'Matrícula ' + accessDemoId + (screen === 'login' && demo.password === accessDemoPassword ? ' · senha ' + accessDemoPassword : '');
+  const button = screen !== 'signup' || available.length ? accessButton('Preencher dados de teste', 'demo') : '';
+  return '<aside class="access-demo"><h3>' + (screen === 'signup' ? 'Matrículas para testar' : 'Dados de teste') + '</h3><p>' + detail + '</p>' + button + '</aside>';
 }
 
 function auth(view = 'login', options = {}) {
@@ -1513,6 +1572,7 @@ function auth(view = 'login', options = {}) {
   const hasForm = ['login', 'signup', 'recover', 'reset'].includes(screen);
   accessRoot.dataset.accessView = screen;
   accessRoot.innerHTML = `<div class="access-layout">
+    <p id="access-session-status" class="card access-feedback mut" tabindex="-1" role="status" hidden></p>
     <section class="access-card" aria-labelledby="access-heading"><h2 id="access-heading" tabindex="-1">${title}</h2><p class="access-intro">${intro}</p>${hasForm ? accessForm(screen) : accessFeedback(screen)}</section>
     ${accessSupport(screen)}
   </div>`;
@@ -1522,7 +1582,12 @@ function auth(view = 'login', options = {}) {
     accessRecognize(form);
   }
   accessRoot.scrollTop = 0;
-  if (options.focus !== false) accessRoot.querySelector('#access-heading').focus({ preventScroll: true });
+  const status = $('#access-session-status', accessRoot);
+  if (options.status) {
+    status.textContent = options.status;
+    status.hidden = false;
+    status.focus({ preventScroll: true });
+  } else if (options.focus !== false) $('#access-heading', accessRoot).focus({ preventScroll: true });
 }
 
 function accessShowErrors(form, fields, message = '') {
@@ -1555,29 +1620,35 @@ function accessRecognize(form) {
   message.textContent = available ? `✓ Encontramos: ${found.name}` : '';
 }
 
-function accessEnterAccount(account, reason) {
+function enter(account) {
   accessLoggedAccount = account;
-  const greeting = document.getElementById('hello');
-  const accountDetail = document.getElementById('acct');
-  if (greeting) greeting.textContent = `Olá, ${account.name.split(' ')[0]}!`;
-  if (accountDetail) accountDetail.textContent = `${account.name} · matrícula ${account.mat}`;
-  document.getElementById('app').classList.remove('out');
-  if (typeof renderHeader === 'function') renderHeader();
-  if (typeof go === 'function') go('home');
-  document.dispatchEvent(new CustomEvent('rupu:auth-change', { detail: { signedIn: true, reason } }));
+  accessRecovery = null;
+  wallet.useAccount(account.wallet);
+  accessRoot.replaceChildren();
+  $('#hello').textContent = 'Olá, ' + account.name.split(' ')[0] + '!';
+  renderReview();
+  $('#app').classList.remove('out');
+  renderHeader();
+  go('home', true);
 }
 
-function enter(account, reason = 'login') {
-  accessEnterAccount(account, reason);
-}
-
-function accessSignOut() {
+function accessSignOut(status = 'Você saiu da sua conta de demonstração.') {
+  if (!accessLoggedAccount) return;
   accessLoggedAccount = null;
   accessRecovery = null;
-  document.getElementById('app').classList.add('out');
-  if (typeof renderHeader === 'function') renderHeader();
-  auth('login');
-  document.dispatchEvent(new CustomEvent('rupu:auth-change', { detail: { signedIn: false, reason: 'logout' } }));
+  wallet.useAccount(null);
+  voteEdit = false;
+  voteDraft = null;
+  newsView = 'overview';
+  noticeView = 'overview';
+  announcementOrigin = 'info';
+  $('#hello').textContent = '';
+  renderReview();
+  for (const id of ['s-news','s-info','s-account']) document.getElementById(id).replaceChildren();
+  $('#app').classList.add('out');
+  $('#app').classList.remove('focused');
+  renderHeader();
+  auth('login', { status });
 }
 
 function accessSubmit(form, screen) {
@@ -1606,9 +1677,9 @@ function accessSubmit(form, screen) {
       if (!actions.querySelector('[data-access-action="recover"]')) actions.insertAdjacentHTML('beforeend', accessButton('Recuperar senha', 'recover'));
     }
     if (!Object.keys(fields).length) {
-      const account = { mat, password, name: accessDirectory.get(mat).name };
+      const account = createAccessAccount(mat, password);
       accessAccounts.set(mat, account);
-      return enter(account, 'signup');
+      return enter(account);
     }
   } else if (screen === 'recover') {
     if (!mat) fields.mat = 'Informe sua matrícula.';
@@ -1635,11 +1706,12 @@ function accessSubmit(form, screen) {
 }
 
 function accessFillDemo(form, screen) {
-  const mat = screen === 'signup' ? [...accessDirectory.keys()].find(value => !accessAccounts.has(value)) || accessDemoId : accessDemoId;
+  const mat = screen === 'signup' ? availableDemoMats()[0] : accessDemoId;
+  if (!mat) return;
   const password = form.elements.namedItem('password');
   form.elements.namedItem('mat').value = mat;
   if (password) {
-    password.value = screen === 'signup' || accessAccounts.get(accessDemoId).password === accessDemoPassword ? accessDemoPassword : '';
+    password.value = screen === 'signup' || accessAccounts.get(accessDemoId)?.password === accessDemoPassword ? accessDemoPassword : '';
   }
   accessShowErrors(form, {});
   accessRecognize(form);
@@ -1686,8 +1758,61 @@ accessRoot.addEventListener('input', event => {
   }
 });
 
-document.addEventListener('click', event => {
-  if (event.target.closest('#out, [data-access-signout]')) accessSignOut();
+function renderAccount() {
+  const root = $('#s-account');
+  const account = accessLoggedAccount;
+  if (!account) return;
+
+  root.innerHTML = `${heading('Minha conta', 'Consulte seu perfil e escolha o que fazer com seus dados.')}
+    <div class="account-stack">
+      <section class="card account-card" aria-labelledby="account-profile">
+        <h3 id="account-profile">Dados da conta</h3>
+        <dl class="account-fields">
+          <div><dt>Nome</dt><dd id="account-name"></dd></div>
+          <div><dt>Matrícula</dt><dd id="account-mat"></dd></div>
+          <div><dt>E-mail institucional de teste</dt><dd id="account-email"></dd></div>
+        </dl>
+      </section>
+      <details class="card account-privacy">
+        <summary>Privacidade e dados</summary>
+        <div>
+          <p>Use apenas dados de teste. Este protótipo acadêmico usa matrícula e senha para simular o acesso. Saldo, extrato, QR, avaliação, voto e preferências de avisos ficam separados por conta.</p>
+          <p>Os dados da demonstração ficam na memória desta página e são descartados ao recarregar. O que você preenche aqui não é enviado à UESC. A preferência de tema pertence ao navegador.</p>
+          <a class="link account-reference" href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados-1/direito-dos-titulares">Conheça seus direitos na LGPD</a>
+        </div>
+      </details>
+      <section class="card account-card" aria-labelledby="account-actions">
+        <h3 id="account-actions">Gerenciar conta</h3>
+        <button class="btn sec" type="button" data-account-action="logout">Sair da conta</button>
+        <p class="mut">Sair encerra o acesso e mantém seus dados enquanto esta página estiver aberta.</p>
+        <button class="btn account-danger-outline" type="button" data-account-action="open-delete">Excluir conta e dados</button>
+      </section>
+    </div>
+    <dialog class="account-dialog" aria-labelledby="account-delete-title" aria-describedby="account-delete-copy">
+      <form method="dialog" class="account-stack">
+        <h3 id="account-delete-title">Excluir conta e dados?</h3>
+        <p id="account-delete-copy">Sua conta, senha de teste, saldo, extrato, QR, avaliação, voto e preferências de avisos serão excluídos desta sessão. Você voltará ao login.</p>
+        <p class="mut">Recarregar a página restaura os dados iniciais da demonstração.</p>
+        <button class="btn sec" value="cancel" autofocus>Cancelar</button>
+        <button class="btn account-danger" type="button" data-account-action="confirm-delete">Confirmar exclusão</button>
+      </form>
+    </dialog>`;
+  $('#account-name', root).textContent = account.name;
+  $('#account-mat', root).textContent = account.mat;
+  $('#account-email', root).textContent = accessDirectory.get(account.mat).mailbox + '***@uesc.br';
+}
+
+$('#s-account').addEventListener('click', event => {
+  const action = event.target.closest('[data-account-action]')?.dataset.accountAction;
+  if (!action || cur !== 'account' || !accessLoggedAccount) return;
+  const dialog = $('dialog', event.currentTarget);
+  if (action === 'logout') accessSignOut();
+  if (action === 'open-delete') dialog.showModal();
+  if (action === 'confirm-delete' && dialog.open) {
+    accessAccounts.delete(accessLoggedAccount.mat);
+    dialog.close();
+    accessSignOut('Conta de demonstração e dados excluídos.');
+  }
 });
 
 auth('login', { focus: false });
